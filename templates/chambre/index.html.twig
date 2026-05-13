@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chambres - Hotel AOB{% endblock %}
+{% block page_title %}Gestion des Chambres{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h3 style="font-size: 16px; color: #1e293b;">Liste des chambres</h3>
+        <a href="#" class="btn btn-primary">➕ Nouvelle Chambre</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Numéro</th>
+                <th>Type</th>
+                <th>Prix / Nuit</th>
+                <th>Capacité</th>
+                <th>Étage</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for chambre in chambres %}
+            <tr>
+                <td><strong>{{ chambre.numero }}</strong></td>
+                <td>{{ chambre.type }}</td>
+                <td>{{ chambre.prix }} €</td>
+                <td>{{ chambre.capacite }} pers.</td>
+                <td>{{ chambre.etage ?: '-' }}</td>
+                <td>
+                    {% if chambre.statut == 'Disponible' %}
+                        <span class="badge badge-success">{{ chambre.statut }}</span>
+                    {% elseif chambre.statut == 'Occupée' %}
+                        <span class="badge badge-danger">{{ chambre.statut }}</span>
+                    {% elseif chambre.statut == 'Réservée' %}
+                        <span class="badge badge-warning">{{ chambre.statut }}</span>
+                    {% else %}
+                        <span class="badge badge-info">{{ chambre.statut }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="#" class="btn btn-info" style="padding:5px 10px;font-size:12px;">✏️</a>
+                    <a href="#" class="btn btn-danger" style="padding:5px 10px;font-size:12px;">🗑️</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center;">Aucune chambre trouvée</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

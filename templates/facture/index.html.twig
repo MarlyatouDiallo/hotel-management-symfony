@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Factures - Hotel AOB{% endblock %}
+{% block page_title %}Gestion des Factures{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h3 style="font-size: 16px; color: #1e293b;">Liste des factures</h3>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Numéro</th>
+                <th>Réservation</th>
+                <th>Client</th>
+                <th>Montant Total</th>
+                <th>Payé</th>
+                <th>Statut Paiement</th>
+                <th>Émission</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for facture in factures %}
+            <tr>
+                <td><strong>{{ facture.numero }}</strong></td>
+                <td>{{ facture.reservation.numero }}</td>
+                <td>{{ facture.client.nom }} {{ facture.client.prenom }}</td>
+                <td>{{ facture.montantTotal }} €</td>
+                <td>{{ facture.montantPaye }} €</td>
+                <td>
+                    {% if facture.statutPaiement == 'Payé' %}
+                        <span class="badge badge-success">{{ facture.statutPaiement }}</span>
+                    {% elseif facture.statutPaiement == 'Non payé' %}
+                        <span class="badge badge-danger">{{ facture.statutPaiement }}</span>
+                    {% else %}
+                        <span class="badge badge-warning">{{ facture.statutPaiement }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ facture.dateEmission ? facture.dateEmission|date('d/m/Y') : '' }}</td>
+                <td>
+                    <a href="#" class="btn btn-info" style="padding:5px 10px;font-size:12px;">✏️</a>
+                    <a href="#" class="btn btn-primary" style="padding:5px 10px;font-size:12px;" title="Imprimer">🖨️</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center;">Aucune facture trouvée</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

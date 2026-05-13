@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiements - Hotel AOB{% endblock %}
+{% block page_title %}Historique des Paiements{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h3 style="font-size: 16px; color: #1e293b;">Paiements reçus</h3>
+        <button class="btn btn-primary">➕ Enregistrer un paiement</button>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>N° Facture</th>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Mode</th>
+                <th>Montant Payé</th>
+                <th>Reste à payer</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for facture in factures %}
+            <tr>
+                <td><strong>{{ facture.numero }}</strong></td>
+                <td>{{ facture.client.nom }}</td>
+                <td>{{ facture.dateEmission ? facture.dateEmission|date('d/m/Y') : '' }}</td>
+                <td>{{ facture.modePaiement }}</td>
+                <td style="color:var(--success); font-weight:bold;">{{ facture.montantPaye }} €</td>
+                <td>{{ max(0, facture.montantTotal - facture.montantPaye) }} €</td>
+                <td>
+                    {% if facture.statutPaiement == 'Payé' %}
+                        <span class="badge badge-success">Complet</span>
+                    {% elseif facture.statutPaiement == 'Partiellement payé' %}
+                        <span class="badge badge-warning">Partiel</span>
+                    {% else %}
+                        <span class="badge badge-danger">Aucun</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center;">Aucun paiement trouvé</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

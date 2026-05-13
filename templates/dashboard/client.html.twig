@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Espace - Hotel AOB{% endblock %}
+{% block page_title %}Mon Espace Client{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .welcome-card { background: linear-gradient(135deg, var(--primary), #3b82f6); color: #fff; padding: 32px; border-radius: 12px; margin-bottom: 32px; }
+    .welcome-card h2 { margin-bottom: 8px; font-size: 24px; }
+    .welcome-card p { opacity: 0.9; font-size: 14px; }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+    .stat-card { background: #fff; padding: 24px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--primary); }
+    .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+</style>
+{% endblock %}
+
+{% block body %}
+{% if client %}
+    <div class="welcome-card">
+        <h2>Ravi de vous revoir, {{ client.prenom }} {{ client.nom }} !</h2>
+        <p>Bienvenue dans votre espace personnel. Vous pouvez consulter vos réservations et vos factures ici.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ reservations|length }}</div>
+            <div class="stat-label">Réservations totales</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">
+                {% set confirmées = 0 %}
+                {% for r in reservations %}{% if r.statut == 'Confirmée' %}{% set confirmées = confirmées + 1 %}{% endif %}{% endfor %}
+                {{ confirmées }}
+            </div>
+            <div class="stat-label">Séjours confirmés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">
+                {% set total = 0 %}
+                {% for f in factures %}{% set total = total + f.montantTotal %}{% endfor %}
+                {{ total|number_format(2, ',', ' ') }} €
+            </div>
+            <div class="stat-label">Montant total dépensé</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 20px; font-size: 16px;">Mes Réservations Récentes</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>N° Réservation</th>
+                        <th>Chambre</th>
+                        <th>Arrivée</th>
+                        <th>Départ</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in reservations %}
+                    <tr>
+                        <td><a href="{{ path('app_reservation_show', {'id': res.id}) }}" style="color: var(--primary); font-weight: 700;">{{ res.numero }}</a></td>
+                        <td>Chambre {{ res.chambre.numero }} ({{ res.chambre.type }})</td>
+                        <td>{{ res.dateArrivee|date('d/m/Y') }}</td>
+                        <td>{{ res.dateDepart|date('d/m/Y') }}</td>
+                        <td>{{ res.montantTotal|number_format(2, ',', ' ') }} €</td>
+                        <td>
+                            <span class="badge 
+                                {% if res.statut == 'Confirmée' %}badge-success
+                                {% elseif res.statut == 'En attente' %}badge-warning
+                                {% else %}badge-danger{% endif %}">
+                                {{ res.statut }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align:center">Vous n'avez pas encore de réservation.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 20px; font-size: 16px;">Mes Factures</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>N° Facture</th>
+                        <th>Date</th>
+                        <th>Réservation</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in factures %}
+                    <tr>
+                        <td>{{ f.numero }}</td>
+                        <td>{{ f.dateFacture|date('d/m/Y') }}</td>
+                        <td>{{ f.reservation.numero }}</td>
+                        <td>{{ f.montantTotal|number_format(2, ',', ' ') }} €</td>
+                        <td>
+                            <span class="badge {% if f.statut == 'Payée' %}badge-success{% else %}badge-warning{% endif %}">
+                                {{ f.statut }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="text-align:center">Aucune facture disponible.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% else %}
+    <div class="card" style="text-align: center; padding: 48px;">
+        <div style="font-size: 48px; margin-bottom: 24px;">👤</div>
+        <h2>Profil Client non trouvé</h2>
+        <p style="color: var(--text-light); margin-bottom: 24px;">Désolé, nous n'avons pas pu trouver de profil client associé à votre compte ({{ app.user.email }}).</p>
+        <p>Veuillez contacter la réception pour lier votre compte à vos réservations.</p>
+    </div>
+{% endif %}
+{% endblock %}

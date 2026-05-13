@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Utilisateurs - Hotel AOB{% endblock %}
+{% block page_title %}Gestion des Utilisateurs{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h3 style="font-size: 16px; color: #1e293b;">Liste des utilisateurs</h3>
+        <a href="#" class="btn btn-primary">➕ Nouvel Utilisateur</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Téléphone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in utilisateurs %}
+            <tr>
+                <td><strong>{{ user.nom }}</strong> {% if user == app.user %}<span class="badge badge-success">Vous</span>{% endif %}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    {% if 'ROLE_ADMIN' in user.roles %}
+                        <span class="badge badge-info">Administrateur</span>
+                    {% else %}
+                        <span class="badge badge-warning">Réceptionniste</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.telephone ?: '-' }}</td>
+                <td>
+                    <a href="#" class="btn btn-info" style="padding:5px 10px;font-size:12px;">✏️</a>
+                    {% if user != app.user %}
+                    <a href="#" class="btn btn-danger" style="padding:5px 10px;font-size:12px;">🗑️</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">Aucun utilisateur trouvé</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

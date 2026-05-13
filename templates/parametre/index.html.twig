@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres - Hotel AOB{% endblock %}
+{% block page_title %}Paramètres de l'hôtel{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .form-control { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s; background: #fff; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+</style>
+{% endblock %}
+
+{% block body %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <div class="card">
+        <h3 style="font-size: 16px; color: #1e293b; margin-bottom: 20px;">Informations générales</h3>
+        <form>
+            <div class="form-group">
+                <label class="form-label">Nom de l'hôtel</label>
+                <input type="text" class="form-control" value="Hotel AOB">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email de contact</label>
+                <input type="email" class="form-control" value="contact@hotel-aob.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-control" value="01 23 45 67 89">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Adresse postale</label>
+                <textarea class="form-control" rows="3">123 Rue de l'Hôtel, 75000 Paris</textarea>
+            </div>
+            <button type="button" class="btn btn-primary">Enregistrer les modifications</button>
+        </form>
+    </div>
+    
+    <div class="card">
+        <h3 style="font-size: 16px; color: #1e293b; margin-bottom: 20px;">Configuration système</h3>
+        <form>
+            <div class="form-group">
+                <label class="form-label">Devise par défaut</label>
+                <select class="form-control">
+                    <option selected>Euro (€)</option>
+                    <option>Dollar ($)</option>
+                    <option>Franc CFA (FCFA)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">TVA (%)</label>
+                <input type="number" class="form-control" value="20">
+            </div>
+            <button type="button" class="btn btn-primary">Enregistrer</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

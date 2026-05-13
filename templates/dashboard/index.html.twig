@@ -1,0 +1,155 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Hotel AOB{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; }
+    .kpi-card-blue { border-color: #3b82f6; }
+    .kpi-card-green { border-color: #10b981; }
+    .kpi-card-orange { border-color: #f59e0b; }
+    .kpi-card-red { border-color: #ef4444; }
+    
+    .kpi-value { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .kpi-card-blue .kpi-value { color: #3b82f6; }
+    .kpi-card-green .kpi-value { color: #10b981; }
+    .kpi-card-orange .kpi-value { color: #f59e0b; }
+    .kpi-card-red .kpi-value { color: #ef4444; }
+    
+    .kpi-label { font-size: 13px; color: var(--text-light); font-weight: 500; }
+    
+    .middle-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .chart-container { position: relative; height: 250px; width: 100%; }
+    
+    .bottom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .trend { font-size: 12px; font-weight: 600; margin-top: 8px; }
+    .trend-up { color: var(--success); }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Top KPIs (General) -->
+<div class="kpi-grid">
+    <div class="kpi-card kpi-card-blue">
+        <div class="kpi-value">{{ total_clients }}</div>
+        <div class="kpi-label">Clients Totaux</div>
+    </div>
+    <div class="kpi-card kpi-card-green">
+        <div class="kpi-value">{{ total_chambres }}</div>
+        <div class="kpi-label">Nombre de Chambres</div>
+    </div>
+    <div class="kpi-card kpi-card-orange">
+        <div class="kpi-value">{{ reservations_jour|length }}</div>
+        <div class="kpi-label">Mouvements du jour</div>
+    </div>
+    <div class="kpi-card kpi-card-red">
+        <div class="kpi-value">12.450 €</div>
+        <div class="kpi-label">CA Mensuel</div>
+    </div>
+</div>
+
+<!-- Middle Section -->
+<div class="middle-grid">
+    <!-- Réservations du jour -->
+    <div class="card" style="margin-bottom:0">
+        <h3 style="font-size: 15px; margin-bottom: 16px;">📅 Arrivées / Départs du jour</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Chambre</th>
+                        <th>Arrivée</th>
+                        <th>Départ</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in reservations_jour|slice(0, 5) %}
+                    <tr>
+                        <td><a href="{{ path('app_reservation_show', {'id': res.id}) }}" style="color: var(--primary); font-weight: 600;">{{ res.client.nom }} {{ res.client.prenom }}</a></td>
+                        <td>{{ res.chambre.numero }}</td>
+                        <td>{{ res.dateArrivee|date('d/m/Y') }}</td>
+                        <td>{{ res.dateDepart|date('d/m/Y') }}</td>
+                        <td><span class="badge {% if res.statut == 'Confirmée' %}badge-success{% else %}badge-info{% endif %}">{{ res.statut }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="text-align:center">Aucun mouvement prévu aujourd'hui</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:16px;">
+            <a href="{{ path('app_reservation_index') }}" class="btn btn-primary">Voir toutes les réservations</a>
+        </div>
+    </div>
+    
+    <!-- Graphique -->
+    <div class="card" style="margin-bottom:0">
+        <h3 style="font-size: 15px; margin-bottom: 16px;">📈 Fréquentation</h3>
+        <div class="chart-container">
+            <canvas id="resChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Section: Room Status -->
+<h3 style="font-size: 16px; margin-bottom: 16px; font-weight: 700;">🏨 État du parc hôtelier</h3>
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-value" style="color: var(--text);">{{ total_chambres }}</div>
+        <div class="kpi-label">Chambres totales</div>
+    </div>
+    <div class="kpi-card kpi-card-green">
+        <div class="kpi-value">{{ chambres_dispo }}</div>
+        <div class="kpi-label">Disponibles immédiatement</div>
+    </div>
+    <div class="kpi-card kpi-card-orange">
+        <div class="kpi-value">{{ chambres_reservees }}</div>
+        <div class="kpi-label">Occupées / Réservées</div>
+    </div>
+    <div class="kpi-card kpi-card-red">
+        <div class="kpi-value">{{ chambres_maintenance }}</div>
+        <div class="kpi-label">En Maintenance</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('resChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Déc', 'Jan', 'Fév', 'Mar', 'Avr', 'Mai'],
+            datasets: [{
+                label: 'Réservations',
+                data: [12, 19, 15, 25, 22, 30],
+                borderColor: '#1d4ed8',
+                backgroundColor: 'rgba(29, 78, 216, 0.1)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#1d4ed8',
+                pointBorderWidth: 2,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, display: false },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Hotel AOB{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1d4ed8; --sidebar-bg: #0f172a; --sidebar-hover: #1e293b; --sidebar-active: #1e40af;
+            --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --text-light: #64748b; --border: #e2e8f0;
+            --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --info: #3b82f6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Sidebar */
+        .sidebar { width: 250px; background: var(--sidebar-bg); color: #94a3b8; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo { padding: 24px; font-size: 24px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 12px; }
+        .logo .icon { font-size: 28px; }
+        .logo div { line-height: 1.1; }
+        .logo .subtitle { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #94a3b8; text-transform: uppercase; }
+        
+        .nav-menu { padding: 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+        .nav-item { display: flex; align-items: center; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; transition: 0.2s; gap: 12px; }
+        .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-item.active { background: var(--sidebar-active); color: #fff; }
+        
+        /* Main */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        
+        /* Header */
+        .topbar { background: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); height: 70px; flex-shrink: 0; }
+        .search-bar { display: flex; align-items: center; background: #f1f5f9; padding: 8px 16px; border-radius: 20px; width: 300px; }
+        .search-bar input { border: none; background: transparent; outline: none; font-size: 14px; margin-left: 8px; width: 100%; }
+        
+        .topbar-right { display: flex; align-items: center; gap: 24px; }
+        .notif-icon { position: relative; cursor: pointer; color: var(--text-light); font-size: 18px; }
+        .notif-dot { position: absolute; top: 0; right: -2px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid #fff; }
+        .user-profile { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+        
+        /* Content Area */
+        .content { flex: 1; padding: 32px; overflow-y: auto; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-title { font-size: 24px; font-weight: 700; color: var(--text); }
+        
+        /* Components */
+        .card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 24px; margin-bottom: 24px; }
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; border: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: #1e40af; }
+        .btn-outline { border: 1px solid var(--border); background: #fff; color: var(--text); }
+        .btn-outline:hover { background: #f8fafc; }
+        .btn-danger { background: #fee2e2; color: #dc2626; }
+        .btn-info { background: #e0f2fe; color: #0284c7; }
+        
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th { background: #fff; padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-light); border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .table td { padding: 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+        .table tr:last-child td { border-bottom: none; }
+        
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
+        .badge-success { color: var(--success); }
+        .badge-warning { color: var(--warning); }
+        .badge-danger { color: var(--danger); }
+        .badge-info { color: var(--info); }
+        
+        /* Pagination */
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; font-size: 13px; color: var(--text-light); }
+        .page-link { padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+        .page-link.active { background: var(--primary); color: #fff; }
+    </style>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="icon">🏨</div>
+            <div>
+                <div>Hotel</div>
+                <div class="subtitle">Système de réservation</div>
+            </div>
+        </div>
+        <div class="nav-menu">
+            {% if not is_granted('ROLE_CLIENT') %}
+                <a href="{{ path('app_dashboard') }}" class="nav-item {% if app.request.attributes.get('_route') == 'app_dashboard' %}active{% endif %}">📊 TABLEAU DE BORD</a>
+            {% endif %}
+            
+            {% if is_granted('ROLE_RECEPTIONISTE') %}
+                <a href="{{ path('app_chambre_index') }}" class="nav-item {% if 'app_chambre' in app.request.attributes.get('_route') %}active{% endif %}">🛏️ CHAMBRES</a>
+                <a href="{{ path('app_reservation_index') }}" class="nav-item {% if 'app_reservation' in app.request.attributes.get('_route') %}active{% endif %}">📅 RÉSERVATIONS</a>
+                <a href="{{ path('app_client_index') }}" class="nav-item {% if 'app_client' in app.request.attributes.get('_route') %}active{% endif %}">👥 CLIENTS</a>
+                <a href="{{ path('app_facture_index') }}" class="nav-item {% if 'app_facture' in app.request.attributes.get('_route') %}active{% endif %}">🧾 FACTURES</a>
+                <a href="{{ path('app_paiement_index') }}" class="nav-item {% if 'app_paiement' in app.request.attributes.get('_route') %}active{% endif %}">💳 PAIEMENTS</a>
+            {% endif %}
+
+            {% if is_granted('ROLE_CLIENT') %}
+                <a href="{{ path('app_dashboard') }}" class="nav-item {% if app.request.attributes.get('_route') == 'app_dashboard' %}active{% endif %}">🏠 MON ESPACE</a>
+            {% endif %}
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_utilisateur_index') }}" class="nav-item {% if 'app_utilisateur' in app.request.attributes.get('_route') %}active{% endif %}">👤 UTILISATEURS</a>
+                <a href="{{ path('app_rapport_index') }}" class="nav-item {% if 'app_rapport' in app.request.attributes.get('_route') %}active{% endif %}">📈 RAPPORTS</a>
+                <a href="{{ path('app_parametre_index') }}" class="nav-item {% if 'app_parametre' in app.request.attributes.get('_route') %}active{% endif %}">⚙️ PARAMÈTRES</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="search-bar">
+                <span>🔍</span>
+                <input type="text" placeholder="Rechercher...">
+            </div>
+            <div class="topbar-right">
+                <div class="notif-icon">🔔<div class="notif-dot"></div></div>
+                <div class="user-profile">
+                    <div class="user-avatar">{{ app.user.nom|slice(0, 1)|upper }}</div>
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 13px;">{{ app.user.nom }}</span>
+                        <span style="font-size: 10px; color: var(--text-light);">
+                            {% if is_granted('ROLE_ADMIN') %}Administrateur
+                            {% elseif is_granted('ROLE_RECEPTIONISTE') %}Réceptionniste
+                            {% elseif is_granted('ROLE_CLIENT') %}Client
+                            {% else %}Utilisateur{% endif %}
+                        </span>
+                    </div>
+                    <a href="{{ path('app_logout') }}" class="btn btn-danger" style="margin-left: 15px; padding: 6px 12px; font-size: 12px; text-decoration: none;">
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <div class="page-header">
+                <h1 class="page-title">{% block page_title %}Tableau de bord{% endblock %}</h1>
+                {% block page_actions %}{% endblock %}
+            </div>
+            
+            {% block body %}{% endblock %}
+        </div>
+    </div>
+    
+    {% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% endblock %}
+</body>
+</html>

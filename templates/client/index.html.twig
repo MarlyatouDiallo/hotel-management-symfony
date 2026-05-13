@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Clients - Hotel AOB{% endblock %}
+{% block page_title %}Gestion des Clients{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h3 style="font-size: 16px; color: #1e293b;">Liste des clients</h3>
+        <a href="#" class="btn btn-primary">➕ Nouveau Client</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th>Pièce d'identité</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for client in clients %}
+            <tr>
+                <td><strong>{{ client.nom }}</strong></td>
+                <td>{{ client.prenom }}</td>
+                <td>{{ client.telephone ?: '-' }}</td>
+                <td>{{ client.email ?: '-' }}</td>
+                <td>{{ client.numPieceIdentite ?: '-' }}</td>
+                <td>
+                    <a href="#" class="btn btn-info" style="padding:5px 10px;font-size:12px;">✏️</a>
+                    <a href="#" class="btn btn-danger" style="padding:5px 10px;font-size:12px;">🗑️</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center;">Aucun client trouvé</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

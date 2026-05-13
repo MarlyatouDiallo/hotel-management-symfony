@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion - Hotel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1d4ed8; --text: #1e293b; --text-light: #64748b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; overflow: hidden; background: #fff; }
+        
+        .split-left {
+            flex: 1;
+            background: linear-gradient(to bottom, rgba(15,23,42,0.4), rgba(15,23,42,0.8)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2000&auto=format&fit=crop') center/cover;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+        .split-left h1 { font-size: 36px; font-weight: 800; display: flex; align-items: center; flex-direction: column; gap: 10px; }
+        .split-left p { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; margin-top: 8px; opacity: 0.8; }
+        
+        .split-right {
+            width: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            background: #fff;
+        }
+        .login-box { max-width: 360px; width: 100%; margin: 0 auto; }
+        .login-box h2 { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 8px; text-align: center; }
+        .login-box p { color: var(--text-light); font-size: 14px; text-align: center; margin-bottom: 32px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+        .form-control { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s; background: #f8fafc; }
+        .form-control:focus { border-color: var(--primary); background: #fff; }
+        
+        .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 13px; }
+        .form-options label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-light); }
+        .form-options a { color: var(--primary); text-decoration: none; }
+        
+        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: #1e40af; }
+        
+        .alert { background: #fef2f2; color: #dc2626; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; }
+        
+        @media (max-width: 768px) {
+            .split-left { display: none; }
+            .split-right { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-left">
+        <h1>Hotel</h1>
+        <p>Système de réservation</p>
+    </div>
+    
+    <div class="split-right">
+        <div class="login-box">
+            <h2>Connexion</h2>
+            <p>Connectez-vous à votre compte</p>
+
+            {% if error %}
+                <div class="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <form method="post">
+                <div class="form-group">
+                    <label for="username">Email</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" placeholder="admin@hotel.com" autocomplete="email" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" name="_password" id="password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+                
+                <div class="form-options">
+                    <label><input type="checkbox" name="_remember_me"> Se souvenir de moi</label>
+                    <a href="#">Mot de passe oublié ?</a>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button class="btn" type="submit">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

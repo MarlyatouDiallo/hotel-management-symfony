@@ -1,0 +1,145 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle réservation - Hotel AOB{% endblock %}
+{% block page_title %}Nouvelle réservation{% endblock %}
+{% block page_actions %}
+    <a href="{{ path('app_reservation_index') }}" class="btn btn-outline">← Retour</a>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .split-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    .form-section { margin-bottom: 32px; }
+    .form-section-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .form-control { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; transition: 0.2s; background: #fff; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    
+    .recap-card { background: #f8fafc; padding: 24px; border-radius: 12px; border: 1px solid var(--border); }
+    .recap-row { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 14px; color: var(--text-light); }
+    .recap-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--text); padding-top: 16px; border-top: 1px solid var(--border); margin-top: 16px; margin-bottom: 32px; }
+</style>
+{% endblock %}
+
+{% block body %}
+{{ form_start(form, {'attr': {'id': 'reservation_form'}}) }}
+<div class="split-layout">
+    
+    <!-- Left: Form -->
+    <div class="card">
+        <div class="form-section" style="display:none;">
+            {{ form_widget(form.numero) }}
+        </div>
+        
+        <div class="form-section">
+            <div class="form-section-title">Informations client</div>
+            <div class="form-group" style="display: flex; gap: 16px; align-items: flex-end;">
+                <div style="flex:1">
+                    {{ form_label(form.client, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.client, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                <a href="#" class="btn btn-info" style="height: 45px;">+ Nouveau Client</a>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-title">Informations réservation</div>
+            <div class="form-group">
+                {{ form_label(form.chambre, null, {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.chambre, {'attr': {'class': 'form-control', 'id': 'chambre_select'}}) }}
+            </div>
+            
+            <div class="row-2">
+                <div class="form-group">
+                    {{ form_label(form.dateArrivee, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.dateArrivee, {'attr': {'class': 'form-control', 'id': 'date_arrivee'}}) }}
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.dateDepart, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.dateDepart, {'attr': {'class': 'form-control', 'id': 'date_depart'}}) }}
+                </div>
+            </div>
+            
+            <div style="display:none;">
+                {{ form_widget(form.nombreJours, {'attr': {'id': 'nombre_jours'}}) }}
+                {{ form_widget(form.montantTotal, {'attr': {'id': 'montant_total'}}) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Recap -->
+    <div>
+        <div class="recap-card">
+            <h3 style="font-size: 16px; margin-bottom: 24px; color: var(--text);">Récapitulatif</h3>
+            
+            <div class="recap-row">
+                <span>Prix par nuit</span>
+                <span id="recap_prix_nuit">0 €</span>
+            </div>
+            <div class="recap-row">
+                <span>Nombre de nuits</span>
+                <span id="recap_nuits">x 0</span>
+            </div>
+            
+            <div class="recap-total">
+                <span>Total</span>
+                <span id="recap_total">0 €</span>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">Enregistrer</button>
+        </div>
+    </div>
+</div>
+{{ form_end(form) }}
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chambreSelect = document.getElementById('chambre_select');
+    const dateArrivee = document.getElementById('date_arrivee');
+    const dateDepart = document.getElementById('date_depart');
+    const nbJoursInput = document.getElementById('nombre_jours');
+    const montantTotalInput = document.getElementById('montant_total');
+    
+    const recapPrixNuit = document.getElementById('recap_prix_nuit');
+    const recapNuits = document.getElementById('recap_nuits');
+    const recapTotal = document.getElementById('recap_total');
+
+    function calculate() {
+        // Extract price from chambre text e.g., "Chambre 101 (50.00€)"
+        let prix = 0;
+        if (chambreSelect.options[chambreSelect.selectedIndex]) {
+            const text = chambreSelect.options[chambreSelect.selectedIndex].text;
+            const match = text.match(/\(([\d.]+)€\)/);
+            if (match) prix = parseFloat(match[1]);
+        }
+        
+        recapPrixNuit.textContent = prix + ' €';
+
+        let nuits = 0;
+        if (dateArrivee.value && dateDepart.value) {
+            const start = new Date(dateArrivee.value);
+            const end = new Date(dateDepart.value);
+            const diffTime = Math.abs(end - start);
+            nuits = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (nuits === 0) nuits = 1; // Au moins 1 nuit
+        }
+        
+        recapNuits.textContent = 'x ' + nuits;
+        nbJoursInput.value = nuits;
+
+        const total = prix * nuits;
+        recapTotal.textContent = total + ' €';
+        montantTotalInput.value = total;
+    }
+
+    chambreSelect.addEventListener('change', calculate);
+    dateArrivee.addEventListener('change', calculate);
+    dateDepart.addEventListener('change', calculate);
+});
+</script>
+{% endblock %}

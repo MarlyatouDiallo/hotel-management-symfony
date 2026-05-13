@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation #{{ reservation.numero }} - Hotel AOB{% endblock %}
+{% block page_title %}Détails de la Réservation{% endblock %}
+
+{% block body %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+    <!-- En-tête de la réservation -->
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; margin-bottom: 0;">
+        <div>
+            <span style="font-size: 13px; color: var(--text-light); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Numéro de réservation</span>
+            <h2 style="font-size: 24px; margin-top: 4px;">{{ reservation.numero }}</h2>
+        </div>
+        <div style="text-align: right;">
+            <span class="badge 
+                {% if reservation.statut == 'Confirmée' %}badge-success
+                {% elseif reservation.statut == 'En attente' %}badge-warning
+                {% else %}badge-info{% endif %}" style="font-size: 14px; padding: 8px 16px;">
+                {{ reservation.statut }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Grille d'informations -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <!-- Infos Client -->
+        <div class="card" style="margin-bottom: 0;">
+            <h3 style="font-size: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">👤 Informations Client</h3>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Nom Complet</div>
+                    <div style="font-weight: 600;">{{ reservation.client.nom }} {{ reservation.client.prenom }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Email</div>
+                    <div>{{ reservation.client.email }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Téléphone</div>
+                    <div>{{ reservation.client.telephone }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Infos Séjour -->
+        <div class="card" style="margin-bottom: 0;">
+            <h3 style="font-size: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">📅 Détails du Séjour</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Date d'arrivée</div>
+                    <div style="font-weight: 600;">{{ reservation.dateArrivee|date('d/m/Y') }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Date de départ</div>
+                    <div style="font-weight: 600;">{{ reservation.dateDepart|date('d/m/Y') }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Chambre</div>
+                    <div style="font-weight: 600;">{{ reservation.chambre.numero }} ({{ reservation.chambre.type }})</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-light);">Durée</div>
+                    <div style="font-weight: 600;">{{ reservation.nombreJours }} nuit(s)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Récapitulatif Financier -->
+    <div class="card">
+        <h3 style="font-size: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">💳 Récapitulatif Financier</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <div style="font-size: 12px; color: var(--text-light);">Prix par nuit</div>
+                <div style="font-size: 18px;">{{ reservation.chambre.prix }} €</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 12px; color: var(--text-light);">Montant Total</div>
+                <div style="font-size: 28px; font-weight: 800; color: var(--primary);">{{ reservation.montantTotal|number_format(2, ',', ' ') }} €</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 12px;">
+        <a href="{{ is_granted('ROLE_RECEPTIONISTE') ? path('app_reservation_index') : path('app_dashboard') }}" class="btn btn-outline">⬅️ Retour</a>
+        {% if is_granted('ROLE_RECEPTIONISTE') %}
+            <a href="#" class="btn btn-primary">✏️ Modifier</a>
+            <a href="#" class="btn btn-info">🧾 Générer Facture</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
